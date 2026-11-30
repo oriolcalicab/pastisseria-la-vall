@@ -27,7 +27,7 @@
 - Unit tests for pure functions (validation, dates, totals, statuses), and tests of hooks, components and pages with Testing Library.
 - Route tests start the Express app on a random port and mock the services.
 - Database tests run against a separate PostgreSQL (Neon test branch locally, a temporary PostgreSQL in CI).
-- Coverage: backend about 94 % of lines, frontend about 92 %. The CI fails below 20 %.
+- Coverage (28/11/2026): backend 94.97 % of lines with 396 tests, frontend 92.36 % of lines with 469 tests. The CI fails below 20 % and saves the full HTML report as an artifact of every run (`backend-coverage` and `frontend-coverage`).
 - Behaviour scenarios in Gherkin describe each feature in plain English.
 
 ## 3. Lessons learned
