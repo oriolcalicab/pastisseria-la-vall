@@ -6,8 +6,12 @@ import type { OrderDetail } from '../../features/orders/types/order'
 import OrderDetailPage from './OrderDetailPage'
 
 vi.mock('../../features/orders/hooks/useOrder', () => ({ useOrder: vi.fn() }))
+vi.mock('../../features/orders/components/CancelOrderSection', () => ({
+  default: () => <p>Secció per cancel·lar</p>,
+}))
 
 const retry = vi.fn()
+const replaceOrder = vi.fn()
 
 const order: OrderDetail = {
   id: 1,
@@ -56,7 +60,7 @@ describe('OrderDetailPage', () => {
 
   it('shows the order with the prices that were paid and the pickup point', () => {
     // Given an order of the customer
-    vi.mocked(useOrder).mockReturnValue({ status: 'success', order, retry })
+    vi.mocked(useOrder).mockReturnValue({ status: 'success', order, retry, replaceOrder })
 
     // When the page is opened
     renderPage()
@@ -78,7 +82,7 @@ describe('OrderDetailPage', () => {
 
   it('shows the not found page when the order is of another customer', () => {
     // Given an order that the customer can not see
-    vi.mocked(useOrder).mockReturnValue({ status: 'not-found', retry })
+    vi.mocked(useOrder).mockReturnValue({ status: 'not-found', retry, replaceOrder })
 
     // When the page is opened
     renderPage()

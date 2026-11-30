@@ -1,6 +1,7 @@
 import express from 'express'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createOrder, getCustomerOrder, listCustomerOrders } from '../services/orderService.js'
+import { cancelCustomerOrder } from '../services/cancelOrderService.js'
 import { verifyFirebaseToken } from '../services/tokenService.js'
 import { findUserByFirebaseUid } from '../services/userService.js'
 import { startTestServer } from '../test/startTestServer.js'
@@ -14,6 +15,7 @@ vi.mock('../services/orderService.js', () => ({
   getCustomerOrder: vi.fn(),
   listCustomerOrders: vi.fn(),
 }))
+vi.mock('../services/cancelOrderService.js', () => ({ cancelCustomerOrder: vi.fn() }))
 
 let server: TestServer
 
@@ -40,6 +42,11 @@ const getOrder = (
   id: string,
   headers: Record<string, string> = { Authorization: 'Bearer token' },
 ) => fetch(`${server.baseUrl}/api/orders/${id}`, { headers })
+
+const cancelOrder = (
+  id: string,
+  headers: Record<string, string> = { Authorization: 'Bearer token' },
+) => fetch(`${server.baseUrl}/api/orders/${id}/cancel`, { method: 'POST', headers })
 
 describe('order routes', () => {
   beforeAll(async () => {
@@ -211,5 +218,54 @@ describe('order routes', () => {
     // Then the request is rejected
     expect(response.status).toBe(401)
     expect(listCustomerOrders).not.toHaveBeenCalled()
+  })
+
+  it('cancels the pending order of the customer', async () => {
+    // Given a pending order of the logged customer
+    const order = { id: 7, orderNumber: 'LV-261106-4F2A9C', status: 'cancelled' }
+    vi.mocked(cancelCustomerOrder).mockResolvedValue({ ok: true, order } as never)
+
+    // When the customer cancels it
+    const response = await cancelOrder('7')
+
+    // Then the order of this customer is cancelled and returned
+    expect(response.status).toBe(200)
+    expect(cancelCustomerOrder).toHaveBeenCalledWith(5, 7)
+    expect(await response.json()).toEqual(order)
+  })
+
+  it('responds 409 when the order is no longer pending', async () => {
+    // Given an order that the bakery is already preparing
+    vi.mocked(cancelCustomerOrder).mockResolvedValue({ ok: false, reason: 'not_pending' })
+
+    // When the customer tries to cancel it
+    const response = await cancelOrder('7')
+
+    // Then the backend says it can not be cancelled
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({
+      error: 'Només es poden cancel·lar les comandes pendents',
+    })
+  })
+
+  it('responds 404 when the customer cancels an order of another customer', async () => {
+    // Given an order of another customer
+    vi.mocked(cancelCustomerOrder).mockResolvedValue({ ok: false, reason: 'not_found' })
+
+    // When the customer tries to cancel it
+    const response = await cancelOrder('7')
+
+    // Then the order is not found
+    expect(response.status).toBe(404)
+  })
+
+  it('responds 401 when a visitor cancels an order', async () => {
+    // Given a visitor without token
+    // When the visitor tries to cancel an order
+    const response = await cancelOrder('7', {})
+
+    // Then nothing is cancelled
+    expect(response.status).toBe(401)
+    expect(cancelCustomerOrder).not.toHaveBeenCalled()
   })
 })

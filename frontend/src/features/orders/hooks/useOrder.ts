@@ -11,7 +11,10 @@ type OrderResult = {
   outcome: OrderOutcome
 }
 
-type OrderState = ({ status: 'loading' } | OrderOutcome) & { retry: () => void }
+type OrderState = ({ status: 'loading' } | OrderOutcome) & {
+  retry: () => void
+  replaceOrder: (order: OrderDetail) => void
+}
 
 export const useOrder = (id: string): OrderState => {
   const { user } = useAuth()
@@ -43,7 +46,12 @@ export const useOrder = (id: string): OrderState => {
 
   const retry = () => setAttempt((current) => current + 1)
 
-  if (result?.key !== key) return { status: 'loading', retry }
+  const replaceOrder = (order: OrderDetail) =>
+    setResult((current) =>
+      current ? { ...current, outcome: { status: 'success', order } } : current,
+    )
 
-  return { ...result.outcome, retry }
+  if (result?.key !== key) return { status: 'loading', retry, replaceOrder }
+
+  return { ...result.outcome, retry, replaceOrder }
 }
