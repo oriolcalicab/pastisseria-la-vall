@@ -3,6 +3,7 @@ import type { Request, Response } from 'express'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { parseCreateOrderBody } from '../validation/createOrderBody.js'
 import { createOrder, getCustomerOrder, listCustomerOrders } from '../services/orderService.js'
+import { cancelCustomerOrder } from '../services/cancelOrderService.js'
 import { parseIdParam } from '../validation/idParam.js'
 
 const conflictMessages = {
@@ -76,10 +77,41 @@ const handleGetOrder = async (req: Request, res: Response) => {
   res.json(order)
 }
 
+const handleCancelOrder = async (req: Request, res: Response) => {
+  const user = res.locals.user
+
+  if (!user) {
+    res.status(401).json({ error: 'Usuari no registrat' })
+    return
+  }
+
+  const id = parseIdParam(req.params.id)
+
+  if (id === null) {
+    res.status(400).json({ error: 'La comanda no és vàlida' })
+    return
+  }
+
+  const result = await cancelCustomerOrder(user.id, id)
+
+  if (!result.ok && result.reason === 'not_found') {
+    res.status(404).json({ error: 'La comanda no existeix' })
+    return
+  }
+
+  if (!result.ok) {
+    res.status(409).json({ error: 'Només es poden cancel·lar les comandes pendents' })
+    return
+  }
+
+  res.json(result.order)
+}
+
 const orderRouter = Router()
 
 orderRouter.post('/', requireAuth, handleCreateOrder)
 orderRouter.get('/', requireAuth, handleListOrders)
 orderRouter.get('/:id', requireAuth, handleGetOrder)
+orderRouter.post('/:id/cancel', requireAuth, handleCancelOrder)
 
 export default orderRouter

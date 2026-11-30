@@ -77,3 +77,23 @@ Feature: Orders of the customer
     Given a customer who has just confirmed an order
     When the confirmation is shown
     Then there are the buttons "Continua comprant" and "Les meves comandes"
+
+
+  Scenario: The customer cancels a pending order
+    Given a customer with a pending order
+    When the customer opens the order and clicks "Cancel·la la comanda"
+    And the customer confirms
+    Then the order is cancelled and its status is "Cancel·lada"
+    And the units go back to the stock
+    And the delivery day has one more free place
+
+  Scenario: The customer can not cancel an order that is being prepared
+    Given an order that the bakery is preparing
+    When the customer opens the order
+    Then there is no button to cancel it
+    And if the customer tries to cancel it from the API, the backend responds 409
+
+  Scenario: The customer can not cancel the order of another customer
+    Given an order of another customer
+    When the customer tries to cancel it
+    Then the backend responds 404 and nothing changes

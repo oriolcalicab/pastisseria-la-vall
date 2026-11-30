@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import CancelOrderSection from '../../features/orders/components/CancelOrderSection'
 import OrderDetails from '../../features/orders/components/OrderDetails'
 import OrderStatusBadge from '../../features/orders/components/OrderStatusBadge'
 import { useOrder } from '../../features/orders/hooks/useOrder'
@@ -42,6 +43,7 @@ const OrderDetailPage = () => {
           </div>
           <p className="mt-2 text-mocha">Feta el {formatOrderDate(order.order.createdAt)}</p>
           <OrderDetails order={order.order} />
+          <CancelOrderSection order={order.order} onCancel={order.replaceOrder} />
         </>
       )}
     </main>
