@@ -191,13 +191,20 @@ cd backend
 pnpm test:db
 ```
 
+Coverage of the delivered version (measured on 28/11/2026):
+
 | | Tests | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- | --- |
-| Backend | 396 | 94.39 % | 93.28 % | 97.23 % | 94.39 % |
-| Frontend | 468 | 91.04 % | 84.86 % | 89.32 % | 92.75 % |
+| Backend | 396 | 94.84 % | 93.62 % | 97.84 % | 94.97 % |
+| Frontend | 469 | 89.75 % | 84.95 % | 86.83 % | 92.36 % |
 
 On every pull request, GitHub Actions checks the formatting, the lint, the tests with coverage and the build of the backend and the frontend, and runs the database tests against a temporary PostgreSQL.
 
+### Where to see the coverage in the CI
+
+1. Open the **Actions** tab of the repository and choose a run of the **CI** workflow.
+2. In the **Backend** or **Frontend** job, open the **Test** step: the coverage summary is printed at the end of the log.
+3. At the bottom of the run page, in **Artifacts**, download `backend-coverage` or `frontend-coverage` and open `index.html` to see the full report, file by file. The artifacts are kept for 30 days.
 ## Project structure
 
 ```

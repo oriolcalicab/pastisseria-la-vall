@@ -12,3 +12,10 @@ Feature: Continuous integration
     When the CI runs "pnpm test:coverage"
     Then the coverage report is printed
     And the job fails if any value is below 20 %
+
+    
+  Scenario: The coverage report can be downloaded from the CI
+    Given a run of the CI workflow
+    When the backend and the frontend jobs finish the tests
+    Then the HTML coverage reports are saved as the artifacts "backend-coverage" and "frontend-coverage"
+    And they can be downloaded from the run page for 30 days
